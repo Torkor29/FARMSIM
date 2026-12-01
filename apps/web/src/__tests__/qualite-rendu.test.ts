@@ -26,6 +26,7 @@
  * variable garde la porte, et aucun rendu hors navigateur ne le dirait.
  */
 
+import { jest } from "@jest/globals";
 import fs from "node:fs";
 import {
   initialQuality,

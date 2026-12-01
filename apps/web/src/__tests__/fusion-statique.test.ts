@@ -71,6 +71,6 @@ describe("les champs voisins", () => {
   it("sont semés moitié moins dru, et deux au plus en détail", () => {
     expect(DETAILS_MAX).toBe(2);
     const VOISIN = fs.readFileSync("src/voisin3d.ts", "utf8");
-    expect(VOISIN).toMatch(/createCropField\(indices\.length, sobre \? 0\.25 : 0\.35\)/);
+    expect(VOISIN).toMatch(/createCropField\(indices\.length, sobre \? 0\.25 : 0\.35[,)]/);
   });
 });
