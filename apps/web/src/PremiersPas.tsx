@@ -32,12 +32,12 @@ export function consignePremiersPas(e: EtatPremiersPas): Consigne | null {
     if (e.chantierEnCours) return { texte: "Le semoir est en route. La culture poussera en quelques minutes.", cible: null };
     if (!e.outilSemer) return { texte: "Touchez « Semer » pour choisir une culture.", cible: "PLANT" };
     if (e.selection === 0) return { texte: "Touchez des cases nues de votre champ — quatre suffisent.", cible: null };
-    return { texte: `Touchez le bouton doré pour semer ces ${e.selection} case(s).`, cible: "go" };
+    return { texte: `Touchez le bouton doré pour semer ${e.selection > 1 ? `ces ${e.selection} cases` : "cette case"}.`, cible: "go" };
   }
   if (e.objectif === "harvest") {
     if (e.chantierEnCours) return { texte: "La moissonneuse est au travail.", cible: null };
     if (e.mures === 0) return { texte: "Vos cultures poussent : elles se récoltent quand elles sont dorées.", cible: null };
-    if (!e.outilRecolte) return { texte: `${e.mures} case(s) sont mûres : touchez « Récolte ».`, cible: "HARVEST" };
+    if (!e.outilRecolte) return { texte: `${e.mures > 1 ? `${e.mures} cases sont mûres` : "Une case est mûre"} : touchez « Récolte ».`, cible: "HARVEST" };
     if (e.selection === 0) return { texte: "Touchez « Tout récolter », ou les cases dorées une à une.", cible: "go" };
     return { texte: "Touchez le bouton doré pour récolter.", cible: "go" };
   }
