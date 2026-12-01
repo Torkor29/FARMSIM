@@ -92,7 +92,11 @@ jobs:
           sudo sed -i 's|deb |deb [signed-by=/usr/share/keyrings/pgdg.gpg] |' /etc/apt/sources.list.d/pgdg.list
           sudo apt-get update
           sudo apt-get install -y postgresql-client-16
-          psql --version
+          # L'image de l'exécuteur peut livrer un client plus récent, que le
+          # sélecteur de versions préfère : son `pg_dump` écrit des réglages
+          # (`transaction_timeout`) qu'un serveur 16 refuse à la restauration.
+          echo /usr/lib/postgresql/16/bin >> "$GITHUB_PATH"
+          /usr/lib/postgresql/16/bin/psql --version
 
       # Pas de version en dur : `pnpm/action-setup` lit le champ
       # `packageManager` du package.json, seule source de vérité.
