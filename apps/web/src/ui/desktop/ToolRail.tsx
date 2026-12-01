@@ -149,6 +149,7 @@ export function ToolRail({
               <button
                 type="button"
                 className={`tool-rail-group${on ? " on" : ""}`}
+                data-groupe={g.id}
                 aria-current={on ? "true" : undefined}
                 title={`${g.label} — touche ${g.hotkey}`}
                 onClick={() => {

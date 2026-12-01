@@ -3594,9 +3594,23 @@ html.playing .build-confirm { position: fixed; }
   padding: 0.55rem 1.1rem;
   border-radius: 10px;
   border: none;
-  background: linear-gradient(180deg, var(--teal-300), var(--teal-500));
+  -webkit-appearance: none;
+  appearance: none;
+  background: var(--teal-500) linear-gradient(180deg, var(--teal-300), var(--teal-500));
   color: #ffffff;
   font-weight: 800;
+}
+/* Au doigt, le survol « colle » après un toucher : le bouton suivant, posé
+   au même endroit, héritait de cet état et passait en blanc sur blanc. Sur
+   un écran tactile, ni survol ni filtre : le bouton garde ses couleurs. */
+.tutorial-next:hover:not(:disabled),
+.tutorial-next:focus,
+.tutorial-next:active:not(:disabled) {
+  background: var(--teal-500) linear-gradient(180deg, var(--teal-300), var(--teal-500));
+  color: #ffffff;
+}
+@media (hover: none) {
+  .tutorial-actions button:hover:not(:disabled) { transform: none; filter: none; }
 }
 
 /* —— Guide de ferme —— */
@@ -8296,3 +8310,54 @@ button.tiny {
 .game-stage.mobile .skills-tab-label.court,
 .game-stage.mobile .saison-nom { font-size: 11px; }
 .game-stage.mobile .menu-close { min-width: 44px; min-height: 44px; }
+
+/* —— Premiers pas guidés ——
+   Une bulle, et le bouton à toucher qui brille. Centrée par les marges et
+   non par `transform` : l'animation d'entrée réécrit `transform`, et la
+   bulle partait de travers. Au téléphone, sous la barre du haut, sur le
+   ciel : en bas, elle couvrait le calendrier et la ligne « À faire ». */
+.premiers-pas {
+  position: fixed;
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+  bottom: 6.5rem;
+  z-index: 14;
+  width: min(420px, calc(100vw - 1.2rem));
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.25rem 0.35rem 0.75rem;
+  border-radius: 14px;
+  background: #fffbea;
+  border: 2px solid var(--gold-500);
+  box-shadow: var(--sh-2);
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--ink);
+  animation: submenu-in var(--submenu-ms) var(--menu-ease) both;
+}
+html:has(.game-stage.mobile) .premiers-pas { bottom: auto; top: calc(4.4rem + env(safe-area-inset-top)); }
+.premiers-pas-main { font-size: 1.2rem; }
+.premiers-pas-texte { flex: 1; line-height: 1.3; }
+.premiers-pas-fermer {
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  font-size: 1.3rem;
+  color: var(--ink-soft);
+}
+@keyframes premiers-pas-halo {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(229, 176, 34, 0.85); }
+  50% { box-shadow: 0 0 0 7px rgba(229, 176, 34, 0); }
+}
+[data-premiers-pas="PLANT"] [data-groupe="PLANT"],
+[data-premiers-pas="HARVEST"] [data-groupe="HARVEST"],
+[data-premiers-pas="go"] .chip.go,
+[data-premiers-pas="go"] .selection-bar-go {
+  animation: premiers-pas-halo 1.2s ease-in-out infinite;
+  outline: 2px solid var(--gold-500);
+  outline-offset: 2px;
+}

@@ -478,6 +478,7 @@ export function FieldDock({
               key={g.id}
               type="button"
               className={`dock-tool ${on ? "on" : ""}`}
+              data-groupe={g.id}
               aria-current={on ? "true" : undefined}
               onClick={() => {
                 if (g.entry && !on) onTool(g.entry);
