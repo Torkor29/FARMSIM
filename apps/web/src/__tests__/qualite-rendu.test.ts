@@ -26,7 +26,6 @@
  * variable garde la porte, et aucun rendu hors navigateur ne le dirait.
  */
 
-import { jest } from "@jest/globals";
 import fs from "node:fs";
 import {
   initialQuality,
@@ -128,12 +127,12 @@ describe("le joueur a le dernier mot sur la qualité", () => {
  * téléphone à 30 ou 40 images gardait ombres et double résolution.
  */
 describe("le régulateur d'images", () => {
+  // Le régulateur retient d'un essai à l'autre qu'il a déjà déclassé :
+  // chaque essai repart d'une machine inconnue.
   const charger = async () => {
-    let mod: typeof import("../render-quality");
-    await jest.isolateModulesAsync(async () => {
-      mod = await import("../render-quality");
-    });
-    return mod!;
+    const mod = await import("../render-quality");
+    mod.oublierDeclassement();
+    return mod;
   };
   const nourrir = (sample: (d: number) => void, ms: number, n = 110) => {
     for (let i = 0; i < n; i++) sample(ms);

@@ -99,6 +99,11 @@ const SOFTWARE = /swiftshader|llvmpipe|softpipe|software|basic render|microsoft 
 let known = false;
 
 /** Le rendu a-t-il été dégradé tout seul ? Le réglage l'affiche au joueur. */
+/** Pour les essais : oublier qu'on a déjà déclassé. */
+export function oublierDeclassement(): void {
+  known = false;
+}
+
 export function qualityDowngraded(): boolean {
   return known;
 }
