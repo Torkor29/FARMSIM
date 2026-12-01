@@ -183,6 +183,7 @@ const IsoFarmView = lazy(() =>
 const Onboarding = lazy(() => import("./Onboarding").then((m) => ({ default: m.Onboarding })));
 import { SplashScreen } from "./SplashScreen";
 import { TutorialOverlay } from "./TutorialOverlay";
+import { PremiersPas } from "./PremiersPas";
 import { CropCalendarPanel } from "./CropCalendarPanel";
 import { FieldDock } from "./FieldDock";
 import type { SkillView } from "./SkillTree";
@@ -9409,6 +9410,17 @@ export function App() {
         />
       )}
 
+      <PremiersPas
+        actif={!showTutorial && !visiting && !construction && !activeMission}
+        etat={{
+          objectif: nextGoal?.id ?? null,
+          outilSemer: isPlantTool(tool),
+          outilRecolte: tool === "HARVEST",
+          selection: selectedCells.length,
+          mures: readyCellCount,
+          chantierEnCours: chantiers.length > 0,
+        }}
+      />
       <TutorialOverlay
         open={showTutorial}
         playerId={player.id}
