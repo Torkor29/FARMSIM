@@ -121,7 +121,7 @@ export function EmployeesPanel({
           règles précédaient le premier candidat, et sur un téléphone on ne
           voyait plus personne à embaucher. */}
       <p className="emp-resume">
-        <strong>{1 + auChamp} chantier(s)</strong> à la fois · élevage{" "}
+        <strong>{1 + auChamp} chantier{auChamp > 0 ? "s" : ""}</strong> à la fois · élevage{" "}
         <strong>+{Math.round(herdBonus * 100)} %</strong>
       </p>
       <details className="emp-details">
@@ -129,7 +129,7 @@ export function EmployeesPanel({
         <p className="emp-regle">
           Un chantier de plus demande un attelage libre <strong>et</strong> quelqu’un pour le
           conduire. Vous comptez pour un conducteur : avec {auChamp} employé(s) aux champs, vous
-          pouvez mener <strong>{1 + auChamp} chantier(s)</strong> à la fois.
+          pouvez mener <strong>{1 + auChamp} chantier{auChamp > 0 ? "s" : ""}</strong> à la fois.
         </p>
         <p className="emp-regle">
           À l’élevage, le meilleur niveau affecté à ce poste compte ; les bonus ne s’additionnent pas.

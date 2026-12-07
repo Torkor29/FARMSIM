@@ -12,19 +12,26 @@ import { COTE_LIEU, LIEUX_UTILES, type PlanCampagne } from "./countryside-plan";
  *  - des **vols d'oiseaux** qui traversent le ciel en formation, et des
  *    envolées quand on touche un arbre ou un verger ;
  *  - des **passants** qui font le tour des commerces du village ;
- *  - des **ombres de nuages** qui glissent sur les champs.
+ *  - des **ombres de nuages** qui glissent sur les champs ;
+ *  - des **vaches au pré** chez les voisins, qui broutent puis changent de
+ *    place ;
+ *  - des **abeilles** autour du rucher et des **papillons** dans le verger.
  *
  * Tout est instancié : trois appels de dessin, quelques centaines de
  * triangles. La vie ne doit pas coûter la fluidité qu'on vient de regagner.
  */
 export type VieCampagne = {
   object: THREE.Group;
-  /** `t` en secondes de scène ; `nuit` de 0 (plein jour) à 1. */
-  update(t: number, nuit: number): void;
+  /** `t` en secondes de scène ; `nuit` de 0 (plein jour) à 1 ; `hiver` : les insectes restent au chaud. */
+  update(t: number, nuit: number, hiver?: boolean): void;
   /** Une envolée d'oiseaux depuis un point du sol (arbre touché, verger…). */
   envol(x: number, z: number, t: number): void;
   dispose(): void;
 };
+
+function couleurDe(hex: number): THREE.Color {
+  return new THREE.Color(hex);
+}
 
 function alea(i: number, k: number): number {
   const s = Math.sin(i * 127.1 + k * 311.7) * 43758.5453;
@@ -115,6 +122,75 @@ export function creerVieCampagne(o: {
   for (let i = 0; i < nPassants; i++) corps.setColorAt(i, couleur.set(VETEMENTS[Math.floor(alea(i, 5) * VETEMENTS.length)]!));
   if (corps.instanceColor) corps.instanceColor.needsUpdate = true;
 
+  /* —— Les vaches au pré ——
+     Les prés des voisins (culture HERBE) n'avaient personne dessus : un pré
+     vide se lit comme une jachère. Quelques bêtes y broutent, tête basse, puis
+     font quelques pas. Les parcelles qui ont déjà leur cheptel dessiné dans
+     le paysage n'en reçoivent pas d'autres. */
+  const pres = o.plan.parcelles.filter(
+    (q) => q.culture === "HERBE" && q.reel?.statut !== "MOI" && !(q.reel?.cheptel?.length),
+  );
+  const PAR_PRE = o.sobre ? 2 : 3;
+  const GROS = 1.5;
+  const MAX_VACHES = o.sobre ? 10 : 24;
+  const vaches: { x: number; z: number; demi: number; i: number }[] = [];
+  for (const q of pres) {
+    for (let k = 0; k < PAR_PRE && vaches.length < MAX_VACHES; k++) {
+      vaches.push({ x: q.x, z: q.z, demi: Math.max(1, q.cote / 2 - 1.2), i: vaches.length });
+    }
+  }
+  const nVaches = Math.max(1, vaches.length);
+  const geoVache = new THREE.BoxGeometry(0.22, 0.2, 0.46).translate(0, 0.27, 0);
+  const geoPattes = new THREE.BoxGeometry(0.18, 0.17, 0.38).translate(0, 0.085, 0);
+  const geoTeteVache = new THREE.BoxGeometry(0.14, 0.14, 0.16);
+  const matRobe = new THREE.MeshLambertMaterial({ flatShading: true });
+  const matPattes = new THREE.MeshLambertMaterial({ color: 0x5b4636, flatShading: true });
+  const robes = new THREE.InstancedMesh(geoVache, matRobe, nVaches);
+  const pattes = new THREE.InstancedMesh(geoPattes, matPattes, nVaches);
+  const tetesVaches = new THREE.InstancedMesh(geoTeteVache, matRobe, nVaches);
+  const ROBES = [0xf2efe8, 0x8a5a3c, 0x2e2b2a, 0xd8c3a0];
+  for (const m of [robes, pattes, tetesVaches]) {
+    m.count = vaches.length;
+    m.frustumCulled = false;
+    m.castShadow = !o.sobre;
+    m.name = "vie-vaches";
+    object.add(m);
+  }
+  for (const v of vaches) {
+    const c = couleurDe(ROBES[Math.floor(alea(v.i, 40) * ROBES.length)]!);
+    robes.setColorAt(v.i, c);
+    tetesVaches.setColorAt(v.i, c);
+  }
+  if (robes.instanceColor) robes.instanceColor.needsUpdate = true;
+  if (tetesVaches.instanceColor) tetesVaches.instanceColor.needsUpdate = true;
+
+  /* —— Abeilles et papillons ——
+     Des points, pas des maillages : à cette distance un insecte est un
+     éclat qui bouge, et c'est le mouvement qui se voit. */
+  const essaims = o.plan.lieux
+    .filter((l) => l.genre === "RUCHER" || l.genre === "VERGER")
+    .map((l) => ({ ...l, n: l.genre === "RUCHER" ? (o.sobre ? 10 : 18) : o.sobre ? 5 : 9 }));
+  const nInsectes = essaims.reduce((a, e) => a + e.n, 0);
+  const posInsectes = new Float32Array(Math.max(1, nInsectes) * 3);
+  const colInsectes = new Float32Array(Math.max(1, nInsectes) * 3);
+  {
+    let i = 0;
+    for (const e of essaims) {
+      for (let k = 0; k < e.n; k++, i++) {
+        const c = couleurDe(e.genre === "RUCHER" ? 0xf2b705 : [0xffffff, 0xf7d84a, 0xe58fb0][k % 3]!);
+        colInsectes.set([c.r, c.g, c.b], i * 3);
+      }
+    }
+  }
+  const geoInsectes = new THREE.BufferGeometry();
+  geoInsectes.setAttribute("position", new THREE.BufferAttribute(posInsectes, 3));
+  geoInsectes.setAttribute("color", new THREE.BufferAttribute(colInsectes, 3));
+  const matInsectes = new THREE.PointsMaterial({ size: 3.2, sizeAttenuation: false, vertexColors: true });
+  const insectes = new THREE.Points(geoInsectes, matInsectes);
+  insectes.name = "vie-insectes";
+  insectes.frustumCulled = false;
+  object.add(insectes);
+
   /* —— Les ombres de nuages —— */
   const nOmbres = o.sobre ? 2 : 3;
   const texOmbre = textureOmbre();
@@ -137,6 +213,7 @@ export function creerVieCampagne(o: {
   }
 
   const dummy = new THREE.Object3D();
+  const devant = new THREE.Vector3();
   const cache = new THREE.Matrix4().makeScale(0, 0, 0);
 
   function poserOiseau(i: number, x: number, y: number, z: number, cap: number, t: number, cadence: number): void {
@@ -151,7 +228,7 @@ export function creerVieCampagne(o: {
     oiseaux.setMatrixAt(i, dummy.matrix);
   }
 
-  function update(t: number, nuit: number): void {
+  function update(t: number, nuit: number, hiver = false): void {
     const jour = nuit < 0.5;
 
     /* Les vols : une traversée en ligne droite, puis une attente hors champ.
@@ -243,6 +320,65 @@ export function creerVieCampagne(o: {
     }
     for (const m of [corps, tetes, jambes]) m.instanceMatrix.needsUpdate = true;
 
+    /* Les vaches : douze secondes par étape — quatre à marcher vers un
+       nouveau point du pré, huit à brouter, tête basse. Chacune a son propre
+       décalage : jamais tout le troupeau ne bouge d'un coup. */
+    for (const v of vaches) {
+      const ETAPE = 12;
+      const tt = t + alea(v.i, 41) * ETAPE * 4;
+      const n = Math.floor(tt / ETAPE);
+      const u = tt / ETAPE - n;
+      const pt = (k: number) => ({
+        x: v.x + (alea(v.i * 31 + k, 42) * 2 - 1) * v.demi,
+        z: v.z + (alea(v.i * 31 + k, 43) * 2 - 1) * v.demi,
+      });
+      const a = pt(n);
+      const b = pt(n + 1);
+      const marche = u < 0.33;
+      const f = marche ? u / 0.33 : 1;
+      const lisse = f * f * (3 - 2 * f);
+      const x = a.x + (b.x - a.x) * lisse;
+      const z = a.z + (b.z - a.z) * lisse;
+      const cap = Math.atan2(b.x - a.x, b.z - a.z);
+      dummy.position.set(x, o.y + (marche ? Math.abs(Math.sin(t * 6 + v.i)) * 0.015 : 0), z);
+      dummy.rotation.set(0, cap, 0);
+      // Grossies, comme les oiseaux : à la taille réelle, une vache vue de la
+      // caméra du jeu n'est qu'une tache sombre.
+      dummy.scale.setScalar(GROS);
+      dummy.updateMatrix();
+      robes.setMatrixAt(v.i, dummy.matrix);
+      pattes.setMatrixAt(v.i, dummy.matrix);
+      // La tête au bout du corps ; elle descend pour brouter.
+      const broute = marche ? 0 : 0.5 + 0.5 * Math.sin(t * 1.3 + v.i * 2.1);
+      devant.set(0, 0.34 - broute * 0.2, 0.28 + broute * 0.03).multiplyScalar(GROS).applyEuler(dummy.rotation);
+      dummy.position.add(devant);
+      dummy.rotation.set(broute * 0.6, cap, 0, "YXZ");
+      dummy.updateMatrix();
+      tetesVaches.setMatrixAt(v.i, dummy.matrix);
+    }
+    for (const m of [robes, pattes, tetesVaches]) m.instanceMatrix.needsUpdate = true;
+
+    /* Les insectes : de petites boucles autour de la ruche ou des pommiers,
+       en zigzag pour les abeilles, en planant pour les papillons. La nuit
+       et l'hiver, ils restent à l'abri. */
+    insectes.visible = jour && !hiver && nInsectes > 0;
+    if (insectes.visible) {
+      let i = 0;
+      for (const e of essaims) {
+        const abeille = e.genre === "RUCHER";
+        for (let k = 0; k < e.n; k++, i++) {
+          const w = (abeille ? 1.4 : 0.45) * (0.7 + alea(i, 50));
+          const r = (abeille ? 1.2 : 2.2) * (0.4 + alea(i, 51));
+          const ph = alea(i, 52) * Math.PI * 2;
+          const ang = t * w + ph;
+          posInsectes[i * 3] = e.x + Math.cos(ang) * r + (abeille ? Math.sin(t * 9 + i) * 0.12 : 0);
+          posInsectes[i * 3 + 1] = o.y + (abeille ? 0.5 : 0.7) + Math.sin(t * (abeille ? 3 : 1.6) + ph) * 0.25 + alea(i, 53) * 0.5;
+          posInsectes[i * 3 + 2] = e.z + Math.sin(ang * (abeille ? 1.3 : 0.8)) * r;
+        }
+      }
+      geoInsectes.attributes.position!.needsUpdate = true;
+    }
+
     /* Les ombres de nuages : elles dérivent toutes dans le même sens — c'est
        le vent — à des vitesses voisines, et s'effacent la nuit. */
     matOmbre.opacity = 0.16 * (1 - Math.min(1, nuit * 1.6));
@@ -262,10 +398,10 @@ export function creerVieCampagne(o: {
     },
     dispose() {
       object.removeFromParent();
-      for (const g of [geoOiseau, geoCorps, geoTete, geoJambes, geoOmbre]) g.dispose();
-      for (const m of [matOiseau, matVetement, matPeau, matJambes, matOmbre]) m.dispose();
+      for (const g of [geoOiseau, geoCorps, geoTete, geoJambes, geoOmbre, geoVache, geoPattes, geoTeteVache, geoInsectes]) g.dispose();
+      for (const m of [matOiseau, matVetement, matPeau, matJambes, matOmbre, matRobe, matPattes, matInsectes]) m.dispose();
       texOmbre.dispose();
-      for (const m of [oiseaux, corps, tetes, jambes]) m.dispose();
+      for (const m of [oiseaux, corps, tetes, jambes, robes, pattes, tetesVaches]) m.dispose();
     },
   };
 }

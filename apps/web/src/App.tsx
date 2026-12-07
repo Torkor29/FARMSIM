@@ -8165,14 +8165,19 @@ export function App() {
               <h3>Garage</h3>
               <MenuClose onClose={() => setSheet(null)} />
             </div>
-            <p className="muted tiny">
-              Graissez et nettoyez : la machine s’use moins et récolte un peu plus.
-              Réparer ramène à mi-chemin, remettre à neuf va jusqu’à 100 %. Le
-              compteur horaire, lui, ne se répare pas : c’est ce qui fixe la cote
-              d’un engin et ce qui rend l’occasion moins chère. Chaque engin a
-              cinq paliers : cliquez son nom ou <b>Améliorer</b> pour voir le
-              suivant — illustration, caractéristiques, bonus, prix.
-            </p>
+            {/* Six lignes d'explication repoussaient la première machine sous
+                le pli au téléphone : elles se déplient à la demande. */}
+            <details className="emp-details">
+              <summary>Comment ça marche</summary>
+              <p className="muted tiny">
+                Graissez et nettoyez : la machine s’use moins et récolte un peu plus.
+                Réparer ramène à mi-chemin, remettre à neuf va jusqu’à 100 %. Le
+                compteur horaire, lui, ne se répare pas : c’est ce qui fixe la cote
+                d’un engin et ce qui rend l’occasion moins chère. Chaque engin a
+                cinq paliers : cliquez son nom ou <b>Améliorer</b> pour voir le
+                suivant — illustration, caractéristiques, bonus, prix.
+              </p>
+            </details>
             <ul className="list">
               {(player.farm?.machines ?? []).map((m) => {
                 const def = MACHINE_DEFS[m.type as MachineType];
