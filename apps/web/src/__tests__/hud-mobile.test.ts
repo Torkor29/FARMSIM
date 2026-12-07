@@ -68,7 +68,8 @@ describe("les cotations", () => {
 
   it("montrent toutes les denrées, pas une vedette", () => {
     // La puce n'en montrait qu'une, faute de place. Le panneau les a toutes.
-    expect(MARCHE).toMatch(/marketPrices\.map\(\(m\) => \{/);
+    expect(MARCHE).toMatch(/<GrilleCours prix=\{marketPrices\}/);
+    expect(MARCHE).toMatch(/prix\.map\(\(m\) => \{/);
   });
 });
 

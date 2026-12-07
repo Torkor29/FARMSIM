@@ -3535,6 +3535,14 @@ export function IsoFarmView({
         const r = renderer.domElement.getBoundingClientRect();
         return { x: r.left + ((v.x + 1) / 2) * r.width, y: r.top + ((1 - v.y) / 2) * r.height };
       };
+      // Et un bâtiment du village (coopérative, concession, mairie…).
+      (window as unknown as { __lieuEcran?: unknown }).__lieuEcran = (genre: string) => {
+        const l = campagne?.plan.lieux.find((q) => q.genre === genre);
+        if (!l) return null;
+        const v = new THREE.Vector3(l.x, CAMPAGNE_Y + 0.6, l.z).project(camera);
+        const r = renderer.domElement.getBoundingClientRect();
+        return { x: r.left + ((v.x + 1) / 2) * r.width, y: r.top + ((1 - v.y) / 2) * r.height };
+      };
     }
     function raycastCell(): { x: number; y: number; fx: number; fy: number } | null {
       raycaster.setFromCamera(pointer, camera);

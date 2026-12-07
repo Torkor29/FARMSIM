@@ -299,6 +299,13 @@ export function MarketPanel({
   const marketQ = quotes.find((q) => q.channel === "MARKET");
   const listQ = quotes.find((q) => q.channel === "LISTING");
 
+  const coursReplies = marketPrices.length > 0 && (
+    <details className="cotations replie">
+      <summary>Tous les cours du jour · {marketPrices.length} produits</summary>
+      <GrilleCours prix={marketPrices} avant={prevPrices} />
+    </details>
+  );
+
   return (
     <Portail>
       <div className="market-backdrop" role="dialog" aria-modal="true" aria-label="Hôtel des ventes">
@@ -345,30 +352,15 @@ export function MarketPanel({
               aucun moyen d'y accéder — sur téléphone, le formulaire des contrats
               à terme commençait juste sous le bord. */}
           <div className="hall-body" key={tab}>
-          {/* Les cotations du jour, en tête : c'est la première question qu'on
-              se pose en entrant au marché, et la seule raison pour laquelle
-              elles occupaient jusqu'ici un bandeau permanent sur la ferme. */}
-          {marketPrices.length > 0 && (
+          {/* Les cotations du jour. En tête quand on achète : c'est la question
+              qu'on se pose. Quand on vend, elles poussaient le stock à vendre
+              sous dix-neuf pastilles — au téléphone, deux écrans plus bas. Le
+              cours du produit choisi s'affiche déjà avec sa courbe ; le tableau
+              complet se replie sous la vente. */}
+          {marketPrices.length > 0 && tab !== "SELL" && (
             <section className="cotations" aria-label="Cours du jour">
               <h4>Cours du jour</h4>
-              <div className="cotations-grille">
-                {marketPrices.map((m) => {
-                  const avant = prevPrices[m.commodity] ?? m.price;
-                  const ecart = m.price - avant;
-                  const sens = ecart > 0.05 ? "up" : ecart < -0.05 ? "down" : "flat";
-                  return (
-                    <span key={m.commodity} className={`cote ${sens}`}>
-                      <GoodIcon code={m.commodity} />
-                      <b>{goodName(m.commodity)}</b>
-                      <i>{m.price.toFixed(0)}</i>
-                      <em>
-                        {sens === "up" ? "▲" : sens === "down" ? "▼" : "·"}
-                        {Math.abs(ecart) > 0.05 ? Math.abs(ecart).toFixed(1) : ""}
-                      </em>
-                    </span>
-                  );
-                })}
-              </div>
+              <GrilleCours prix={marketPrices} avant={prevPrices} />
             </section>
           )}
           {tab === "MORE" ? (
@@ -402,6 +394,7 @@ export function MarketPanel({
             !stock.length ? (
               <>
                 <p className="market-empty">Rien à vendre. Récoltez d’abord, puis revenez ici.</p>
+                {coursReplies}
                 <DeliveryList
                   deliveries={deliveries}
                   busy={busy}
@@ -617,6 +610,7 @@ export function MarketPanel({
                   onAutoDeliverLot={onAutoDeliverLot}
                 />
 
+                {coursReplies}
                 {mine.length > 0 && (
                   <section className="hall-block">
                     <h3>Encore en vitrine</h3>
@@ -945,6 +939,29 @@ function FuturesTab({
           </ul>
         </>
       )}
+    </div>
+  );
+}
+
+/** Les cours du jour, une pastille par produit, avec le sens de la veille. */
+function GrilleCours({ prix, avant }: { prix: { commodity: string; price: number }[]; avant: Record<string, number> }) {
+  return (
+    <div className="cotations-grille">
+      {prix.map((m) => {
+        const ecart = m.price - (avant[m.commodity] ?? m.price);
+        const sens = ecart > 0.05 ? "up" : ecart < -0.05 ? "down" : "flat";
+        return (
+          <span key={m.commodity} className={`cote ${sens}`}>
+            <GoodIcon code={m.commodity} />
+            <b>{goodName(m.commodity)}</b>
+            <i>{m.price.toFixed(0)}</i>
+            <em>
+              {sens === "up" ? "▲" : sens === "down" ? "▼" : "·"}
+              {Math.abs(ecart) > 0.05 ? Math.abs(ecart).toFixed(1) : ""}
+            </em>
+          </span>
+        );
+      })}
     </div>
   );
 }
