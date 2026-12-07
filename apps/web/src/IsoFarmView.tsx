@@ -3535,6 +3535,12 @@ export function IsoFarmView({
         const r = renderer.domElement.getBoundingClientRect();
         return { x: r.left + ((v.x + 1) / 2) * r.width, y: r.top + ((1 - v.y) / 2) * r.height };
       };
+      // Un point quelconque du monde (une bête, un insecte…).
+      (window as unknown as { __mondeEcran?: unknown }).__mondeEcran = (x: number, y: number, z: number) => {
+        const v = new THREE.Vector3(x, y, z).project(camera);
+        const r = renderer.domElement.getBoundingClientRect();
+        return { x: r.left + ((v.x + 1) / 2) * r.width, y: r.top + ((1 - v.y) / 2) * r.height };
+      };
       // Et un bâtiment du village (coopérative, concession, mairie…).
       (window as unknown as { __lieuEcran?: unknown }).__lieuEcran = (genre: string) => {
         const l = campagne?.plan.lieux.find((q) => q.genre === genre);
@@ -4534,7 +4540,7 @@ export function IsoFarmView({
         );
         campagne.update(t);
         tScene = t;
-        vie?.update(t, ambianceDuMoment.lampes);
+        vie?.update(t, ambianceDuMoment.lampes, seasonRef.current === "WINTER");
       }
       decorJoueur.update(t);
 
