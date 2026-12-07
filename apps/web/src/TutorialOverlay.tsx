@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 
 import { playerStorageKey, TUTORIAL_KEY } from "./storage-keys";
 import { TutorialScene } from "./TutorialScenes";
-import { ETAPES } from "./tutorial-steps";
+import { ETAPES, ETAPES_ESSENTIELLES } from "./tutorial-steps";
 import { MenuClose } from "./ui/MenuClose";
 import { Portail } from "./ui/Portail";
 
@@ -33,6 +33,14 @@ import { Portail } from "./ui/Portail";
  * joue au téléphone, c'est lui montrer ce qu'il ne peut pas faire. Le texte
  * *et* l'animation changent donc selon l'appareil.
  *
+ * ## Six fiches d'abord
+ *
+ * Seize fiches à l'arrivée, c'était trop : on les passait sans les lire. La
+ * première fois, seules les six de la boucle de base s'affichent, et le guide
+ * des premiers pas (`PremiersPas.tsx`) montre ensuite les gestes sur la vraie
+ * ferme. « Tout le guide » continue sur les seize ; rouvert depuis le menu, le
+ * tutoriel les montre toutes d'emblée.
+ *
  * ## Quand il s'ouvre
  *
  * À l'arrivée sur la ferme, pas à la connexion : voir `App.tsx`. Il se
@@ -42,6 +50,8 @@ import { Portail } from "./ui/Portail";
 
 type Props = {
   open: boolean;
+  /** Les seize fiches d'emblée (rouvert depuis le menu), sinon les six essentielles. */
+  complet?: boolean;
   playerId: string;
   onClose: () => void;
 };
@@ -57,13 +67,18 @@ function useTactile(): boolean {
   }, []);
 }
 
-export function TutorialOverlay({ open, playerId, onClose }: Props) {
+export function TutorialOverlay({ open, complet = false, playerId, onClose }: Props) {
   const [step, setStep] = useState(0);
+  const [tout, setTout] = useState(complet);
   const tactile = useTactile();
+  const fiches = tout ? ETAPES : ETAPES_ESSENTIELLES;
 
   useEffect(() => {
-    if (open) setStep(0);
-  }, [open]);
+    if (open) {
+      setStep(0);
+      setTout(complet);
+    }
+  }, [open, complet]);
 
   /**
    * Les flèches et Échap.
@@ -74,19 +89,19 @@ export function TutorialOverlay({ open, playerId, onClose }: Props) {
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "ArrowRight") setStep((x) => Math.min(ETAPES.length - 1, x + 1));
+      if (e.key === "ArrowRight") setStep((x) => Math.min(fiches.length - 1, x + 1));
       else if (e.key === "ArrowLeft") setStep((x) => Math.max(0, x - 1));
       else if (e.key === "Escape") finir();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open]);
+  }, [open, fiches]);
 
   if (!open) return null;
 
-  const s = ETAPES[step]!;
-  const dernier = step >= ETAPES.length - 1;
+  const s = fiches[Math.min(step, fiches.length - 1)]!;
+  const dernier = step >= fiches.length - 1;
 
   function finir() {
     try {
@@ -112,12 +127,12 @@ export function TutorialOverlay({ open, playerId, onClose }: Props) {
           {s.astuce && <p className="tutorial-hint">{s.astuce}</p>}
 
           <div className="tutorial-progress" aria-hidden="true">
-            {ETAPES.map((e, i) => (
+            {fiches.map((e, i) => (
               <span key={e.id} className={`tutorial-dot ${i <= step ? "on" : ""}`} />
             ))}
           </div>
           <p className="tutorial-step-label">
-            Étape {step + 1} / {ETAPES.length}
+            Étape {step + 1} / {fiches.length}
           </p>
 
           <div className="tutorial-actions">
@@ -126,9 +141,24 @@ export function TutorialOverlay({ open, playerId, onClose }: Props) {
                 Retour
               </button>
             )}
-            <button type="button" className="ghost" onClick={finir}>
-              Passer
-            </button>
+            {dernier && !tout ? (
+              <button
+                type="button"
+                className="ghost"
+                onClick={() => {
+                  /* On reprend là où l'on en est : la fiche suivante dans le guide complet. */
+                  const ici = ETAPES.findIndex((e) => e.id === s.id);
+                  setTout(true);
+                  setStep(ici + 1);
+                }}
+              >
+                Tout le guide
+              </button>
+            ) : (
+              <button type="button" className="ghost" onClick={finir}>
+                Passer
+              </button>
+            )}
             {!dernier ? (
               <button type="button" className="tutorial-next" onClick={() => setStep((x) => x + 1)}>
                 Suivant

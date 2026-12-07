@@ -236,3 +236,16 @@ export const ETAPES: Etape[] = [
     scene: "personnel",
   },
 ];
+
+/**
+ * Les six fiches de la première fois.
+ *
+ * Seize fiches avant de toucher une case, c'était seize occasions de fermer le
+ * jeu. L'arrivée ne montre que l'écran et la boucle de base — choisir l'outil,
+ * les cases, faire, récolter, vendre — et le guide des premiers pas prend le
+ * relais sur la vraie ferme. Le reste (sol, bâtir, troupeau, personnel) se lit
+ * quand on en a besoin : « Tout le guide », ou le tutoriel rouvert du menu.
+ */
+export const ESSENTIELLES = ["ecran", "outil", "selection", "faire", "recolte", "cooperative"] as const;
+
+export const ETAPES_ESSENTIELLES: Etape[] = ESSENTIELLES.map((id) => ETAPES.find((e) => e.id === id)!);

@@ -1158,6 +1158,7 @@ export function App() {
   const [booting, setBooting] = useState(true);
   const [showSplash, setShowSplash] = useState(true);
   const [showTutorial, setShowTutorial] = useState(false);
+  const [tutorielComplet, setTutorielComplet] = useState(false);
   const [showGuide, setShowGuide] = useState(false);
   /** Les compétences ont leur propre porte, au milieu du bandeau. */
   const [showSkills, setShowSkills] = useState(false);
@@ -7998,7 +7999,10 @@ export function App() {
             notifications={notifications}
             onClose={() => setSheet(null)}
             onGuide={() => setShowGuide(true)}
-            onTutorial={() => setShowTutorial(true)}
+            onTutorial={() => {
+              setTutorielComplet(true);
+              setShowTutorial(true);
+            }}
             onLogout={logout}
             onPatchAccount={async (body) => {
               const r = await api<{ player: Player }>("/auth/me", {
@@ -9423,6 +9427,7 @@ export function App() {
       />
       <TutorialOverlay
         open={showTutorial}
+        complet={tutorielComplet}
         playerId={player.id}
         onClose={() => setShowTutorial(false)}
       />

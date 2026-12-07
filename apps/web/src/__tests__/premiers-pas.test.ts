@@ -34,3 +34,14 @@ describe("premiers pas guidés", () => {
     expect(consignePremiersPas({ ...base, objectif: null })).toBeNull();
   });
 });
+
+import { ETAPES, ETAPES_ESSENTIELLES } from "../tutorial-steps";
+
+describe("tutoriel d'arrivée raccourci", () => {
+  test("six fiches de la boucle de base, dans l'ordre du guide complet", () => {
+    expect(ETAPES_ESSENTIELLES.map((e) => e.id)).toEqual(["ecran", "outil", "selection", "faire", "recolte", "cooperative"]);
+    const rangs = ETAPES_ESSENTIELLES.map((e) => ETAPES.indexOf(e));
+    expect(rangs.every((r) => r >= 0)).toBe(true);
+    expect([...rangs].sort((a, b) => a - b)).toEqual(rangs);
+  });
+});
