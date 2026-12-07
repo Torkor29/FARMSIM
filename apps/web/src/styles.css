@@ -8361,3 +8361,48 @@ html:has(.game-stage.mobile) .premiers-pas { bottom: auto; top: calc(4.4rem + en
   outline: 2px solid var(--gold-500);
   outline-offset: 2px;
 }
+
+/* Les cours repliés sous la vente : un titre qu'on touche pour déplier. */
+.cotations.replie { margin-top: 0.9rem; }
+.cotations.replie > summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+.cotations.replie[open] > summary { margin-bottom: 0.35rem; }
+
+/* La bulle des premiers pas s'efface dès qu'un panneau s'ouvre : elle
+   passait par-dessus l'élevage, le personnel, la parcelle. */
+html:has(.sheet.open, .market-backdrop, .hdv-backdrop, .win, .guide-backdrop, .tutorial-backdrop) .premiers-pas {
+  display: none;
+}
+.market-sheet button.ghost.tiny { min-height: 44px; }
+
+/* Garage : une machine à jour le dit, et la vente se replie. */
+.entretien-ok {
+  flex: 1 1 auto;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 0.6rem;
+  border-radius: var(--r-sm);
+  background: rgba(79, 140, 70, 0.12);
+  color: var(--ok);
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+.vendre-engin { flex: 1 1 100%; }
+.vendre-engin > summary {
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+}
+.vendre-engin[open] { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.vendre-engin[open] > summary { flex: 1 1 100%; }

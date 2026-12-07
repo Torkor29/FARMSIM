@@ -388,6 +388,10 @@ function Activite({
       )}
 
       <h4 className="activite-titre">Par atelier</h4>
+      {/* Un titre suivi de rien laissait croire à un chargement en panne. */}
+      {!loading && !postes.length && (
+        <p className="muted">Rien encore sur cette période : les ventes, achats et salaires s’y rangeront par atelier.</p>
+      )}
       <ul className="activite-postes">
         {postes.map((p) => {
           // La barre compare les ateliers entre eux, pas au solde : c'est le
@@ -427,7 +431,7 @@ function Activite({
           le gain réel. Le fumier disponible remplace automatiquement l’achat d’engrais ;
           il améliore aussi la fertilité du sol.</p>
       </details>
-      <h4 className="activite-titre">Mouvements — {lignes.length} affichés</h4>
+      <h4 className="activite-titre">Mouvements{lignes.length ? ` — ${lignes.length} affichés` : ""}</h4>
       {!loading && !error && !lignes.length && <p>Aucun mouvement sur cette période.</p>}
       <ul className="activite-lignes">
         {lignes.map((l, i) => (

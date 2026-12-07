@@ -1158,6 +1158,7 @@ export function App() {
   const [booting, setBooting] = useState(true);
   const [showSplash, setShowSplash] = useState(true);
   const [showTutorial, setShowTutorial] = useState(false);
+  const [tutorielComplet, setTutorielComplet] = useState(false);
   const [showGuide, setShowGuide] = useState(false);
   /** Les compétences ont leur propre porte, au milieu du bandeau. */
   const [showSkills, setShowSkills] = useState(false);
@@ -7998,7 +7999,10 @@ export function App() {
             notifications={notifications}
             onClose={() => setSheet(null)}
             onGuide={() => setShowGuide(true)}
-            onTutorial={() => setShowTutorial(true)}
+            onTutorial={() => {
+              setTutorielComplet(true);
+              setShowTutorial(true);
+            }}
             onLogout={logout}
             onPatchAccount={async (body) => {
               const r = await api<{ player: Player }>("/auth/me", {
@@ -8379,6 +8383,13 @@ export function App() {
                           </button>
                         );
                       })()}
+                      {/* Un geste sans objet ne s'affiche plus : quatre boutons
+                          « déjà fait » par engin noyaient les deux qui comptent.
+                          Une machine à jour le dit en une ligne. */}
+                      {grease >= GREASE_FULL - 0.5 && (m.dirt ?? 0) < 8 && !canHalf && !canFull && (
+                        <span className="entretien-ok">✓ Entretien à jour</span>
+                      )}
+                      {grease < GREASE_FULL - 0.5 && (
                       <Geste
                         busy={busy}
                         blocage={
@@ -8398,6 +8409,8 @@ export function App() {
                         onDo={() => setCare({ mode: "grease", machineId: m.id })}
                         onExplain={(raison) => flashToast(raison, "warn")}
                       />
+                      )}
+                      {(m.dirt ?? 0) >= 8 && (
                       <Geste
                         busy={busy}
                         blocage={
@@ -8417,6 +8430,8 @@ export function App() {
                         onDo={() => setCare({ mode: "clean", machineId: m.id })}
                         onExplain={(raison) => flashToast(raison, "warn")}
                       />
+                      )}
+                      {canHalf && (
                       <Geste
                         busy={busy}
                         blocage={
@@ -8450,6 +8465,8 @@ export function App() {
                         onDo={() => repairMachine(m.id, "half")}
                         onExplain={(raison) => flashToast(raison, "warn")}
                       />
+                      )}
+                      {canFull && (
                       <Geste
                         busy={busy}
                         blocage={
@@ -8473,9 +8490,14 @@ export function App() {
                         onDo={() => repairMachine(m.id, "full")}
                         onExplain={(raison) => flashToast(raison, "warn")}
                       />
+                      )}
                       {/* Deux sorties, et c'est un vrai arbitrage : l'argent
                           tout de suite en reprise, ou la cote pleine mais il
-                          faut qu'un joueur passe. */}
+                          faut qu'un joueur passe. Repliées sous « Vendre » : la
+                          reprise rouge, à côté de « Graisser », se touchait
+                          par mégarde. */}
+                      <details className="vendre-engin">
+                        <summary>Vendre…</summary>
                       <button
                         type="button"
                         className="sell-btn"
@@ -8494,6 +8516,7 @@ export function App() {
                       >
                         Mettre en vente · cote {cote} €
                       </button>
+                      </details>
                     </span>
                   </li>
                 );
@@ -9423,6 +9446,7 @@ export function App() {
       />
       <TutorialOverlay
         open={showTutorial}
+        complet={tutorielComplet}
         playerId={player.id}
         onClose={() => setShowTutorial(false)}
       />
