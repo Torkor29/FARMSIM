@@ -8406,3 +8406,24 @@ html:has(.sheet.open, .market-backdrop, .hdv-backdrop, .win, .guide-backdrop, .t
 }
 .vendre-engin[open] { display: flex; flex-wrap: wrap; gap: 0.3rem; }
 .vendre-engin[open] > summary { flex: 1 1 100%; }
+
+/* Un geste d'élevage grisé dit pourquoi, sous son verbe. */
+.barn-actions button:has(.geste-pourquoi) { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.1rem; }
+.geste-pourquoi { font-style: normal; font-size: 0.72rem; font-weight: 600; color: var(--muted); }
+
+/* En-tête du bureau (et de l'hôtel des ventes) au téléphone : le titre et la
+   croix sur la première ligne, les deux bourses côte à côte dessous. La croix
+   tombait au milieu de l'écran, après les bourses repliées sur deux lignes. */
+@media (max-width: 600px) {
+  .hdv-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    gap: 0.45rem 0.5rem;
+  }
+  .hdv-top .hdv-brand { grid-column: 1 / 3; grid-row: 1; }
+  .hdv-top > .menu-close { grid-column: 3; grid-row: 1; justify-self: end; }
+  .hdv-top .hdv-purse { grid-row: 2; margin: 0; padding: 0.35rem 0.55rem; }
+  .hdv-top .hdv-purse:not(.alt) { grid-column: 1; }
+  .hdv-top .hdv-purse.alt { grid-column: 2 / 4; }
+  .hdv-top .hdv-purse strong { font-size: 1rem; }
+}

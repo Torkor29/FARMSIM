@@ -1337,7 +1337,7 @@ export function LivestockPanel({
                     <Geste
                       busy={busy}
                       className="accent-btn"
-                      label="Traire"
+                      label={<EtiquetteGeste verbe="Traire" pourquoi={herd.canMilk ? null : `prêt à ${Math.round(Math.max(0, Math.min(1, herd.collectProgress ?? 0)) * 100)} %`} />}
                       hint="Traire le troupeau"
                       blocage={
                         herd.canMilk
@@ -1352,7 +1352,7 @@ export function LivestockPanel({
                     <Geste
                       busy={busy}
                       className="accent-btn"
-                      label="Ramasser"
+                      label={<EtiquetteGeste verbe="Ramasser" pourquoi={herd.canCollectEggs ? null : `prêt à ${Math.round(Math.max(0, Math.min(1, herd.collectProgress ?? 0)) * 100)} %`} />}
                       hint="Ramasser les œufs"
                       blocage={
                         herd.canCollectEggs
@@ -1367,7 +1367,7 @@ export function LivestockPanel({
                     <Geste
                       busy={busy}
                       className="accent-btn"
-                      label="Tondre"
+                      label={<EtiquetteGeste verbe="Tondre" pourquoi={herd.canShear ? null : `prêt à ${Math.round(Math.max(0, Math.min(1, herd.collectProgress ?? 0)) * 100)} %`} />}
                       hint="Tondre le lot"
                       blocage={
                         herd.canShear
@@ -1381,7 +1381,7 @@ export function LivestockPanel({
 
                   <Geste
                     busy={busy}
-                    label="Épandre le fumier"
+                    label={<EtiquetteGeste verbe="Épandre le fumier" pourquoi={(herd.manureTons ?? 0) <= 0 ? "fosse vide" : null} />}
                     hint="Épandre la fosse sur vos terres — le sol y gagne"
                     blocage={
                       (herd.manureTons ?? 0) <= 0 ? "La fosse est vide, rien à épandre" : null
@@ -1392,7 +1392,7 @@ export function LivestockPanel({
 
                   <Geste
                     busy={busy}
-                    label="Vendre le fumier"
+                    label={<EtiquetteGeste verbe="Vendre le fumier" pourquoi={(herd.manureTons ?? 0) <= 0 ? "fosse vide" : null} />}
                     hint="Vendre le tas au voisin — sur place, tout de suite"
                     blocage={
                       (herd.manureTons ?? 0) <= 0 ? "La fosse est vide, rien à vendre" : null
@@ -1420,5 +1420,21 @@ export function LivestockPanel({
         );
       })}
     </aside>
+  );
+}
+
+/**
+ * Un geste grisé dit pourquoi, sur le bouton même. La raison ne s'affichait
+ * qu'au toucher : quatre boutons gris côte à côte, et rien pour savoir s'ils
+ * étaient en panne ou simplement pas encore prêts.
+ */
+function EtiquetteGeste({ verbe, pourquoi }: { verbe: string; pourquoi: string | null }) {
+  return pourquoi ? (
+    <>
+      <span>{verbe}</span>
+      <em className="geste-pourquoi">{pourquoi}</em>
+    </>
+  ) : (
+    <>{verbe}</>
   );
 }

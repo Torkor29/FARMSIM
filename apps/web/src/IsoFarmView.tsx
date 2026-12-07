@@ -4244,6 +4244,16 @@ export function IsoFarmView({
     renderer.domElement.addEventListener("pointerleave", onPointerLeave);
     renderer.domElement.addEventListener("wheel", onWheel, { passive: false });
     renderer.domElement.addEventListener("touchmove", onTouchMove, { passive: false });
+    /* Le toucher fantôme. Au doigt, le navigateur rejoue un `click` à la
+       même place ~0 ms après `touchend` — or le toucher a déjà ouvert un
+       panneau (la mairie, le marché) : le clic retombait dedans et ouvrait
+       une liste ou appuyait un bouton que le joueur n'avait jamais visé.
+       La vue n'écoute que les événements « pointer » : on peut annuler les
+       clics de compatibilité sans rien lui retirer. */
+    const sansClicFantome = (e: TouchEvent) => {
+      if (e.cancelable) e.preventDefault();
+    };
+    renderer.domElement.addEventListener("touchend", sansClicFantome, { passive: false });
 
     let raf = 0;
     // THREE.Clock est déprécié depuis r183 au profit de Timer, qui doit être
@@ -5350,6 +5360,7 @@ export function IsoFarmView({
       window.removeEventListener("blur", onBlur);
       renderer.domElement.removeEventListener("wheel", onWheel);
       renderer.domElement.removeEventListener("touchmove", onTouchMove);
+      renderer.domElement.removeEventListener("touchend", sansClicFantome);
       while (previewGroup.children.length) {
         const c = previewGroup.children[0];
         previewGroup.remove(c);
